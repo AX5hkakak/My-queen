@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ملكتيي | سنة جديدة وأنتِ معايا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #12040a;
+      --bg-burgundy: #2a0814;
+      --rose: #ff4d79;
+      --rose-soft: #ff85a2;
+      --gold: #f5d07a;
+      --gold-soft: #ffe8a3;
+      --cream: #fff6f8;
+      --glass: rgba(255, 240, 245, 0.08);
+      --glass-border: rgba(245, 208, 122, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top, #3b0b1d 0%, var(--bg-dark) 65%, #070104 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Lock Screen */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, rgba(84, 15, 39, 0.92), rgba(10, 2, 6, 0.98));
+      backdrop-filter: blur(18px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    #lock-screen.unlocked {
+      opacity: 0;
+      transform: scale(1.08);
+      pointer-events: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 38px 28px;
+      text-align: center;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 77, 121, 0.16);
+      animation: floatCard 4.5s ease-in-out infinite;
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .crown {
+      font-size: 52px;
+      filter: drop-shadow(0 0 18px rgba(245, 208, 122, 0.65));
+      margin-bottom: 10px;
+    }
+
+    .lock-card h1 {
+      font-family: 'Amiri', serif;
+      font-size: 38px;
+      color: var(--gold-soft);
+      margin-bottom: 6px;
+    }
+
+    .lock-card p {
+      color: #f3cbd6;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .input-group input {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(245, 208, 122, 0.35);
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 2px;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(245, 208, 122, 0.25);
+    }
+
+    .btn-gold {
+      padding: 14px 22px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--gold), #d99b26);
+      color: #210710;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(245, 208, 122, 0.35);
+    }
+
+    .lock-hint {
+      font-size: 12px;
+      color: rgba(255, 232, 163, 0.7);
+      margin-top: 8px;
+    }
+
+    .error-msg {
+      color: #ff809b;
+      font-size: 13px;
+      min-height: 20px;
+      margin-top: 6px;
+    }
+
+    /* Main Site */
+    #main-site {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 20px 90px;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 1s ease 0.25s, transform 1s ease 0.25s;
+    }
+
+    #main-site.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hero {
+      text-align: center;
+      padding: 42px 24px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 32px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(245, 208, 122, 0.14);
+      border: 1px solid rgba(245, 208, 122, 0.35);
+      color: var(--gold-soft);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-family: 'Amiri', serif;
+      font-size: clamp(38px, 7vw, 64px);
+      color: var(--gold-soft);
+      line-height: 1.2;
+      text-shadow: 0 0 28px rgba(255, 77, 121, 0.35);
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 12px auto 0;
+      color: #f6d5de;
+      font-size: 17px;
+    }
+
+    /* Music Card */
+    .music-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(255, 77, 121, 0.16), rgba(245, 208, 122, 0.1));
+      border: 1px solid var(--glass-border);
+      margin-bottom: 28px;
+    }
+
+    .music-info strong {
+      display: block;
+      font-size: 18px;
+      color: var(--gold-soft);
+    }
+
+    .music-info span {
+      font-size: 13px;
+      color: #f7dbe3;
+    }
+
+    .music-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-rose, .btn-ghost {
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-rose {
+      border: none;
+      background: linear-gradient(135deg, var(--rose), #b51749);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(245, 208, 122, 0.45);
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--gold-soft);
+    }
+
+    .btn-rose:hover, .btn-ghost:hover { transform: translateY(-2px); }
+
+    /* Letter Section */
+    .letter-box {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 30px;
+      padding: 34px 28px;
+      margin-bottom: 32px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .letter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .letter-header h2 {
+      font-family: 'Amiri', serif;
+      font-size: 32px;
+      color: var(--gold-soft);
+    }
+
+    #typewriter {
+      font-family: 'Amiri', serif;
+      font-size: clamp(22px, 3.2vw, 29px);
+      line-height: 2;
+      color: #fff4f7;
+      white-space: pre-line;
+      min-height: 220px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 3px;
+      height: 1.15em;
+      background: var(--gold);
+      margin-right: 4px;
+      vertical-align: middle;
+      animation: blink 0.85s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Gallery */
+    .section-title {
+      font-family: 'Amiri', serif;
+      font-size: 34px;
+      color: var(--gold-soft);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      aspect-ratio: 4 / 5;
+      cursor: pointer;
+      background: #1b060f;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      box-shadow: 0 18px 40px rgba(255, 77, 121, 0.25);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      position: absolute;
+      inset-x: 0;
+      bottom: 0;
+      padding: 18px 14px 12px;
+      background: linear-gradient(transparent, rgba(12, 2, 7, 0.9));
+      font-size: 14px;
+      color: var(--gold-soft);
+    }
+
+    /* Surprise CTA */
+    .surprise-wrap {
+      text-align: center;
+      padding: 28px;
+      border-radius: 28px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* Lightbox & Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(6, 1, 4, 0.9);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay.open { display: flex; }
+
+    .overlay-box {
+      position: relative;
+      max-width: 640px;
+      width: 100%;
+      background: #220712;
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .overlay-box img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: cover;
+      border-radius: 18px;
+      margin-bottom: 12px;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Password Gate -->
+  <section id="lock-screen">
+    <div class="lock-card">
+      <div class="crown">👑</div>
+      <h1>ملكتيي</h1>
+      <p>المكان ده معمول ليكي وبس.. دخلي كلمة السر علشان تبدأ السنة الجديدة</p>
+      <div class="input-group">
+        <input id="pass-input" type="password" placeholder="اكتبي الباسورد..." autocomplete="off" />
+        <button class="btn-gold" id="unlock-btn">دخول</button>
+      </div>
+      <div class="error-msg" id="error-msg"></div>
+      <div class="lock-hint">تلميح: كلمة من 4 حروف بتوصف إحساسي ناحيتك 💗</div>
+    </div>
+  </section>
+
+  <!-- Main Experience -->
+  <main id="main-site">
+    <header class="hero">
+      <div class="badge">✨ رأس السنة • مع ملكتي ونور عيني ✨</div>
+      <h1>كل سنة وأنتِ حياتي كلها يا ملكتيي</h1>
+      <p>داخل السنة الجديدة وأنا ماسك إيدك، ومفيش في الدنيا كلها قلب يحلي أيامي غيرك.</p>
+    </header>
+
+    <section class="music-card">
+      <div class="music-info">
+        <strong>🎵 عمرو دياب — وياه (الحياة هتحلى وأنا معاه)</strong>
+        <span id="music-status">اضغطي تشغيل للحن رومانسي هادي أو افتحي الأغنية كاملة على يوتيوب</span>
+      </div>
+      <div class="music-actions">
+        <button class="btn-rose" id="toggle-music">▶️ تشغيل اللحن</button>
+        <a class="btn-ghost" href="https://www.youtube.com/results?search_query=%D8%B9%D9%85%D8%B1%D9%88+%D8%AF%D9%8A%D8%A7%D8%A8+%D9%88%D9%8A%D8%A7%D9%87" target="_blank" rel="noopener">
+          🎧 الأغنية كاملة على يوتيوب
+        </a>
+      </div>
+    </section>
+
+    <section class="letter-box">
+      <div class="letter-header">
+        <h2>💌 جواب من القلب لملكتيي</h2>
+        <button class="btn-ghost" id="replay-letter">🔄 إعادة كتابة الرسالة</button>
+      </div>
+      <div id="typewriter"></div><span class="cursor"></span>
+    </section>
+
+    <h2 class="section-title">🌹 صور رايقة على ذوقك</h2>
+    <section class="gallery" id="gallery">
+      <article class="photo-card" data-caption="أحلى وردة في عيني في كل سنة">
+        <img src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=800&q=80" alt="ورود حمراء رومانسية" />
+        <div class="photo-caption">أحلى وردة في عيني في كل سنة</div>
+      </article>
+      <article class="photo-card" data-caption="ألعاب نارية لبداية سنة جديدة مع بعض">
+        <img src="https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=800&q=80" alt="ألعاب نارية في السماء" />
+        <div class="photo-caption">ألعاب نارية لبداية سنة جديدة مع بعض</div>
+      </article>
+      <article class="photo-card" data-caption="لحظات دافية بتفكرني بضحكتك">
+        <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80" alt="لحظة رومانسية دافئة" />
+        <div class="photo-caption">لحظات دافية بتفكرني بضحكتك</div>
+      </article>
+      <article class="photo-card" data-caption="إضاءة ليل ودهب تليق بالملكة">
+        <img src="https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=800&q=80" alt="إضاءة ذهبية واحتفال" />
+        <div class="photo-caption">إضاءة ليل ودهب تليق بالملكة</div>
+      </article>
+    </section>
+
+    <section class="surprise-wrap">
+      <h2 class="section-title" style="margin-bottom: 10px;">🎁 مفاجأة رأس السنة</h2>
+      <p style="color:#f4d3dc; margin-bottom: 18px;">دوسي هنا وشوفي اللي مستنيكي في السنة الجديدة</p>
+      <button class="btn-gold" id="surprise-btn">✨ افتحي المفاجأة</button>
+    </section>
+  </main>
+
+  <!-- Lightbox / Surprise Overlay -->
+  <div class="overlay" id="overlay">
+    <div class="overlay-box" id="overlay-box">
+      <button class="close-btn" id="close-overlay">✕</button>
+      <div id="overlay-content"></div>
+    </div>
+  </div>
+
+  <script>
+    const PASS = 'love';
+    const LOVE_MESSAGE =
+`بحبك ي ملكتيي وربنا و بعشقكك و مليش غيرك في الدنيااا دي كلها وربنا يعني احلي و اجمل و احن قلب عليا و المكان الي بنسي فيه همي و عمري م ادخلك و اطلع زعلان حتي يبنتي والله والله والله انتي لو اتحطيتي في مقارنه مع اي حدد هتاخدي الكفتين لان الملكه بتاعتيي متتحطش في مقااارنه و ان شاااء الله كده هتبقي مراتي و هبوسك و احضنك كمان عافيه هيه 😂😂
+
+و عاوز اقولك اني داخل السنه الجديد مع الملكه بتاعتي نور عيني و حياتي كلهاا الي هتجوزهاا ان شاااء الله كده و احارب اي حد علشان بس تكون معايا و احب اقولك Stay with me for ever my queen ✋🏻💗
+
+ربنا يخليكي ليا يحب عمري`;
+
+    const lockScreen = document.getElementById('lock-screen');
+    const passInput = document.getElementById('pass-input');
+    const unlockBtn = document.getElementById('unlock-btn');
+    const errorMsg = document.getElementById('error-msg');
+    const mainSite = document.getElementById('main-site');
+    const typewriterEl = document.getElementById('typewriter');
+
+    let typingTimer = null;
+    function startTypewriter() {
+      clearTimeout(typingTimer);
+      typewriterEl.textContent = '';
+      let i = 0;
+      const step = () => {
+        if (i < LOVE_MESSAGE.length) {
+          typewriterEl.textContent += LOVE_MESSAGE[i++];
+          const delay = LOVE_MESSAGE[i - 1] === '\n' ? 140 : 28;
+          typingTimer = setTimeout(step, delay);
+        }
+      };
+      step();
+    }
+
+    function unlock() {
+      const val = passInput.value.trim().toLowerCase();
+      if (val === PASS) {
+        lockScreen.classList.add('unlocked');
+        mainSite.classList.add('visible');
+        launchBurst(window.innerWidth / 2, window.innerHeight / 2, 95);
+        startTypewriter();
+      } else {
+        errorMsg.textContent = 'مش ده الباسورد يا ملكتي.. جربي تاني 💗';
+      }
+    }
+
+    unlockBtn.addEventListener('click', unlock);
+    passInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlock(); });
+    document.getElementById('replay-letter').addEventListener('click', startTypewriter);
+
+    // Soft ambient melody via Web Audio API
+    let audioCtx = null, melodyTimer = null, isPlaying = false;
+    const notes = [261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 349.23, 440.00];
+    let nIdx = 0;
+
+    function playTone(freq) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.4);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.45);
+    }
+
+    const toggleMusicBtn = document.getElementById('toggle-music');
+    const musicStatus = document.getElementById('music-status');
+    toggleMusicBtn.addEventListener('click', () => {
+      if (!isPlaying) {
+        isPlaying = true;
+        toggleMusicBtn.textContent = '⏸️ إيقاف اللحن';
+        musicStatus.textContent = 'شغال دلوقتي لحن هادي.. وللأغنية كاملة دوس على يوتيوب';
+        playTone(notes[nIdx % notes.length]);
+        melodyTimer = setInterval(() => {
+          nIdx++;
+          playTone(notes[nIdx % notes.length]);
+        }, 900);
+      } else {
+        isPlaying = false;
+        clearInterval(melodyTimer);
+        toggleMusicBtn.textContent = '▶️ تشغيل اللحن';
+        musicStatus.textContent = 'تم إيقاف اللحن';
+      }
+    });
+
+    // Lightbox & Surprise
+    const overlay = document.getElementById('overlay');
+    const overlayContent = document.getElementById('overlay-content');
+    const closeOverlay = document.getElementById('close-overlay');
+
+    document.querySelectorAll('.photo-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const img = card.querySelector('img').src;
+        const caption = card.dataset.caption;
+        overlayContent.innerHTML = `<img src="${img}" alt="${caption}" /><p style="color:#ffe8a3;font-size:18px;">${caption}</p>`;
+        overlay.classList.add('open');
+      });
+    });
+
+    document.getElementById('surprise-btn').addEventListener('click', () => {
+      launchBurst(window.innerWidth * 0.3, window.innerHeight * 0.4, 60);
+      launchBurst(window.innerWidth * 0.7, window.innerHeight * 0.4, 60);
+      overlayContent.innerHTML = `
+        <div style="font-size:56px;margin-bottom:10px;">💍🌹🥂</div>
+        <h3 style="font-family:Amiri,serif;font-size:34px;color:#ffe8a3;margin-bottom:10px;">مفاجأة السنة الجديدة</h3>
+        <p style="font-size:18px;line-height:1.9;color:#fff4f7;">
+          وياااه الحياة هتحلى وأنا معاكِ.. إن شاء الله السنة دي تكون بداية بيتنا وفرحتنا سوا يا أحلى ملكة في الدنيا 💗
+        </p>`;
+      overlay.classList.add('open');
+    });
+
+    closeOverlay.addEventListener('click', () => overlay.classList.remove('open'));
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('open'); });
+
+    // Fireworks & Hearts Canvas
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function launchBurst(x, y, count = 45) {
+      const colors = ['#ff4d79', '#f5d07a', '#ffe8a3', '#ff9ebb', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const speed = 1.5 + Math.random() * 5.2;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: 0.012 + Math.random() * 0.014,
+          size: 2 + Math.random() * 3.5,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    setInterval(() => {
+      if (mainSite.classList.contains('visible')) {
+        launchBurst(
+          Math.random() * canvas.width,
+          Math.random() * canvas.height * 0.55,
+          28
+        );
+      }
+    }, 2600);
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.life -= p.decay;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
